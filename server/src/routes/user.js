@@ -36,4 +36,22 @@ router.get("/task", async (req, res) => {
   res.json({ task: user.task.title });
 });
 
+
+router.post("/tasks", async (req, res) => {
+  const user = await prisma.user.findUnique({ where: { id: req.userId } });
+
+  if (user?.email !== process.env.ADMIN_EMAIL) {
+    return res.status(403).json({ message: "Only the admin can add tasks" });
+  }
+
+  const title = req.body?.title?.trim();
+
+  if (!title) {
+    return res.status(400).json({ message: "Task title is required" });
+  }
+
+  const task = await prisma.task.create({ data: { title } });
+  res.status(201).json({ message: "Task added", task });
+});
+
 export default router;
