@@ -10,8 +10,11 @@ router.get("/me", async (req, res) => {
     where: { id: req.userId },
     select: { name: true, email: true, phone: true },
   });
-  res.json(user);
+
+  res.json({ ...user, isAdmin: user.email === process.env.ADMIN_EMAIL });
 });
+
+
 
 router.get("/task", async (req, res) => {
   let user = await prisma.user.findUnique({

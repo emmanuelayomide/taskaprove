@@ -20,10 +20,11 @@ async function request(path, body, token) {
 
 export default function App() {
   const [token, setToken] = useState(localStorage.getItem("token"));
-  const [step, setStep] = useState("login"); // login, register or verify
+  const [step, setStep] = useState("login");
   const [form, setForm] = useState({ name: "", email: "", phone: "", code: "" });
   const [user, setUser] = useState(null);
   const [task, setTask] = useState("");
+  const [newTask, setNewTask] = useState("");
   const [message, setMessage] = useState("");
 
   function logout() {
@@ -31,6 +32,7 @@ export default function App() {
     setToken(null);
     setUser(null);
     setTask("");
+    setMessage("");
     setStep("login");
   }
 
@@ -65,6 +67,17 @@ export default function App() {
     }
   }
 
+  async function addTask(e) {
+    e.preventDefault();
+    try {
+      const data = await request("/user/tasks", { title: newTask }, token);
+      setMessage(data.message);
+      setNewTask("");
+    } catch (err) {
+      setMessage(err.message);
+    }
+  }
+
   const input = (key, label) => (
     <input
       className={box}
@@ -87,6 +100,20 @@ export default function App() {
           <p>{user?.phone}</p>
           <button className={btn} onClick={getTask}>My task today</button>
           <p className="text-lg font-semibold">{task}</p>
+
+          {user?.isAdmin && (
+            <form onSubmit={addTask} className="space-y-3">
+              <input
+                className={box}
+                placeholder="New task"
+                value={newTask}
+                onChange={(e) => setNewTask(e.target.value)}
+                required
+              />
+              <button className={btn}>Add task</button>
+            </form>
+          )}
+
           <button className="underline" onClick={logout}>Log out</button>
         </>
       ) : (
