@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+ 
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+
+model User {
+  id             Int       @id @default(autoincrement())
+  name           String
+  email          String    @unique
+  phone          String
+  isVerified     Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  taskId         Int?
+  task           Task?     @relation(fields: [taskId], references: [id])
+  taskAssignedAt DateTime?
+  otp            Otp?
+}
+
+model Otp {
+  id        Int      @id @default(autoincrement())
+  codeHash  String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Task {
+  id    Int    @id @default(autoincrement())
+  title String
+  users User[]
+}
