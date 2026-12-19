@@ -8,7 +8,7 @@ import {rateLimit} from "express-rate-limit";
 const router = Router();
 
 const otpLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
+  windowMs: 1 * 60 * 1000,
   limit: 5,
   message: { message: "Too many requests. Try again in 15 minutes." },
 });
